@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escritor a Mano</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b4acb">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<section class="panel">
+  <h1>Escritor a Mano</h1>
+  <div class="step">
+    <b>1. Descarga las plantillas</b>
+    <small>Llénalas con tu letra, un cuadro por versión, sin tocar los bordes. No cortes la hoja: las esquinas negras ubican los cuadros.</small>
+    <button class="btn" id="t1">Plantilla principal (8 hojas)</button>
+    <button class="btn" id="t2">Hoja extra (¿ ¡ ? ! y más)</button>
+    <b>2. Sube tus hojas llenas</b>
+    <small>Fotos, capturas o PDF. Cada hoja se acomoda sola; corrígela si hace falta.</small>
+    <button class="btn" id="up">Elegir hojas llenas</button>
+    <input id="upf" type="file" accept="image/*,application/pdf" multiple hidden>
+    <div id="pglist" class="row"></div>
+    <button class="btn main" id="mk" hidden>Crear mi letra</button>
+    <progress id="prog" max="100" value="0" hidden></progress>
+    <small id="status">Aún no hay letra tuya: se usa una fuente de prueba.</small>
+    <label><input type="checkbox" id="mine" checked> Usar mi letra</label>
+    <button class="btn" id="clr" hidden>Borrar mi letra</button>
+  </div>
+  <div>
+    <label for="txt">Texto y fórmulas (usa $...$ para matemáticas)</label>
+    <textarea id="txt">Hola, así se ve mi letra en el cuaderno.
+
+La fórmula general es $x = \frac{-b + \sqrt{b^2 - 4ac}}{2a}$ y se usa para resolver ecuaciones de segundo grado.
+
+Integral: $\int_0^\infty e^{-x} dx = 1$
+
+Suma: $\sum_{i=1}^n i = \frac{n(n+1)}{2}$, con $\pi \approx 3.14$ y $a \leq b$.</textarea>
+  </div>
+  <div><span class="lbl">Hoja</span>
+    <div class="seg" id="sheet"><button data-v="cuadros" aria-pressed="true">Cuadros</button><button data-v="rayas" aria-pressed="false">Rayas</button><button data-v="blanca" aria-pressed="false">Blanca</button><button data-v="foto" aria-pressed="false">Mi fondo</button></div></div>
+  <div class="step"><b>Fondo de tu libreta</b>
+    <small>Sube una captura limpia o una foto de tu hoja. Si es foto, mueve los 4 puntos a las esquinas para enderezarla.</small>
+    <button class="btn" id="bgb">Subir captura o foto</button><input id="bgf" type="file" accept="image/*" hidden>
+    <div id="bgedit" class="row" hidden>
+      <canvas id="bgv" style="width:100%;touch-action:none;border-radius:8px;background:#000"></canvas>
+      <label><input type="checkbox" id="bgfoto" checked> Es foto (enderezar y quitar sombras)</label>
+      <div class="seg"><button class="btn" id="bgauto">Auto-recorte</button><button class="btn main" id="bgok">Usar este fondo</button></div>
+    </div>
+    <div id="bgcfg" class="row" hidden>
+      <button class="btn" id="bgdet">Detectar renglones</button>
+      <div><label for="lh">Interlineado</label><input id="lh" type="range" min="20" max="80" value="40"></div>
+      <div><label for="topm">Margen superior</label><input id="topm" type="range" min="0" max="240" value="60"></div>
+      <div><label for="bgesc">Escala del fondo</label><input id="bgesc" type="range" min="0.8" max="1.3" step="0.01" value="1"></div>
+      <div><label for="bgdy">Mover fondo (vertical)</label><input id="bgdy" type="range" min="-80" max="80" value="0"></div>
+      <button class="btn" id="bgdel">Quitar fondo</button>
+    </div>
+  </div>
+  <div><span class="lbl">Tinta</span>
+    <div class="inks" id="ink"><button data-v="azul" aria-label="Azul" style="background:#1f3fbf" aria-pressed="true"></button><button data-v="negro" aria-label="Negro" style="background:#1c1c1c" aria-pressed="false"></button><button data-v="rojo" aria-label="Rojo" style="background:#c0262d" aria-pressed="false"></button></div></div>
+  <div><label for="size">Tamaño de letra</label><input id="size" type="range" min="22" max="44" value="30"></div>
+  <div><label for="grosor">Grosor de trazo (tu letra)</label><input id="grosor" type="range" min="0.5" max="2" step="0.1" value="1"></div>
+  <div><label for="margin">Margen izquierdo</label><input id="margin" type="range" min="40" max="120" value="70"></div>
+  <div><label for="jit">Naturalidad del trazo</label><input id="jit" type="range" min="0" max="3" step="0.1" value="1"></div>
+  <div class="row">
+    <button class="btn main" id="export">Descargar PNG</button>
+    <button class="btn" id="cam">Foto del apunte (leer texto)</button>
+    <button class="btn" id="galb">Elegir foto de la galería</button>
+    <input id="gal" type="file" accept="image/*" hidden>
+    <input id="file" type="file" accept="image/*" capture="environment" hidden>
+    <img id="thumb" alt="Foto del apunte">
+    <progress id="ocrp" max="100" value="0" hidden></progress>
+    
+    
+    <small>En el cel, “Descargar” abre el menú de compartir. Si no sale, mantén presionada la hoja para guardarla.</small>
+  </div>
+</section>
+<div class="vista">
+  <div class="seg" id="modo" role="group" aria-label="Modo de escritura"><button data-v="papel" aria-pressed="false">Papel (foto de libreta)</button><button data-v="digital" aria-pressed="true">Digital (tablet)</button></div>
+  <main id="pages" aria-live="polite"></main>
+</div>
+</div>
+<div id="toast" role="status"></div>
+
+<!-- Orden importa: primero el motor, luego glifos, luego el OCR y al final la interfaz -->
+<script src="motor_escritura.js"></script>
+<script src="glifos.js"></script>
+<script src="escaner_ocr.js"></script>
+<script src="fondo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
